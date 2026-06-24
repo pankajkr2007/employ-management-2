@@ -1,0 +1,26 @@
+name: employee-management-system
+services:
+  - name: web
+    type: web
+    env: java
+    buildCommand: cd backend && mvn clean package -DskipTests
+    startCommand: cd backend && java -jar target/employee-management-system-1.0.0.jar
+    envVars:
+      - key: DB_URL
+        value: jdbc:mysql://${{MYSQLHOST}}:${{MYSQLPORT}}/${{MYSQLDATABASE}}
+      - key: DB_USERNAME
+        value: ${{MYSQLUSER}}
+      - key: DB_PASSWORD
+        value: ${{MYSQLPASSWORD}}
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: 10000
+    healthCheckPath: /actuator/health
+  - name: static
+    type: static
+    buildCommand: ""
+    staticPublishPath: frontend
+  - name: mysql
+    type: mysql
+    plan: free

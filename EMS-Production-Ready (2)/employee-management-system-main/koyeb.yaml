@@ -1,0 +1,40 @@
+name: ems-fullstack
+services:
+  - name: ems-backend
+    type: web
+    ports:
+      - port: 8080
+        http_port: 8080
+    env: JAVA
+    build:
+      dockerfile: Dockerfile
+      target: production
+    healthcheck:
+      path: /actuator/health
+      port: 8080
+    env_vars:
+      - name: DB_URL
+        value: "jdbc:mysql://${KOYEB_MYSQL_HOST}:${KOYEB_MYSQL_PORT}/${KOYEB_MYSQL_DATABASE}"
+      - name: DB_USERNAME
+        value: "${KOYEB_MYSQL_USER}"
+      - name: DB_PASSWORD
+        value: "${KOYEB_MYSQL_PASSWORD}"
+      - name: JWT_SECRET
+        value: "${JWT_SECRET}"
+      - name: PORT
+        value: "8080"
+    dependencies:
+      - ems-mysql
+
+  - name: ems-frontend
+    type: static
+    build:
+      dockerfile: Dockerfile
+    env_vars: []
+    routes:
+      - path: /
+
+  - name: ems-mysql
+    type: database
+    database_type: mysql
+    version: "8.0"

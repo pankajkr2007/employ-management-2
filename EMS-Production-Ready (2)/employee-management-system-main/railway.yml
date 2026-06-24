@@ -1,0 +1,39 @@
+name: ems-backend
+services:
+  - name: ems-backend
+    type: web
+    runtime: java
+    plan: starter
+    build:
+      builder: nixpacks
+    start: cd backend && java -jar target/employee-management-system-1.0.0.jar
+    healthcheck:
+      path: /actuator/health
+      port: 8080
+    env:
+      - key: DB_URL
+        value: jdbc:mysql://${{MYSQLHOST}}:${{MYSQLPORT}}/${{MYSQLDATABASE}}
+      - key: DB_USERNAME
+        value: ${{MYSQLUSER}}
+      - key: DB_PASSWORD
+        value: ${{MYSQLPASSWORD}}
+      - key: JWT_SECRET
+        generate: true
+      - key: PORT
+        value: 8080
+    depends_on:
+      - ems-mysql
+
+  - name: ems-frontend
+    type: static
+    plan: starter
+    root: frontend
+    build: ""
+    deploy: ./
+    depends_on:
+      - ems-backend
+
+  - name: ems-mysql
+    type: database
+    database_type: mysql
+    plan: starter
